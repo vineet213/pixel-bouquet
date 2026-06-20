@@ -79,6 +79,7 @@
   function startScene(){
     if(transitioned)return;
     transitioned=true;
+    startMusic();
     startHint.classList.add('hidden');
     openingScene.classList.add('fade-out');
     setTimeout(function(){
@@ -289,6 +290,31 @@
     px=Math.max(-6,Math.min(6,px));
     py=Math.max(-6,Math.min(6,py));
     svg.style.transform='translate('+px.toFixed(1)+'px,'+py.toFixed(1)+'px)';
+  }
+
+  // ==================== AUDIO ====================
+
+  var musicStarted = false;
+
+  function startMusic(){
+    if(musicStarted) return;
+    musicStarted = true;
+    var audio = document.getElementById('bgMusic');
+    if(!audio) return;
+    audio.volume = 0;
+    audio.currentTime = 12 ;
+    var p = audio.play();
+    if(p !== undefined){
+      p.then(function(){
+        var t0 = Date.now();
+        (function fade(){
+          var elapsed = Date.now() - t0;
+          var progress = Math.min(elapsed / 3000, 1);
+          audio.volume = progress * 0.10;
+          if(progress < 1) requestAnimationFrame(fade);
+        })();
+      }).catch(function(){});
+    }
   }
 
   // ==================== UTILS ====================
